@@ -1,5 +1,5 @@
 // ==========================================
-// VED AI DATABASE — TURSO CLOUD (PERMANENT MEMORY ☁️)
+// VED AI DATABASE — TURSO CLOUD (BULLETPROOF v2)
 // Founder : Sayali P. R. Pawar
 // ==========================================
 const { createClient } = require('@libsql/client');
@@ -13,35 +13,63 @@ if (!url || !authToken) {
 
 const client = createClient({ url: url, authToken: authToken });
 
-function normArgs(params, callback) {
-    if (typeof params === 'function') return { args: [], cb: params };
-    return { args: Array.isArray(params) ? params : [], cb: callback };
-}
-
 const db = {
     run(query, params, callback) {
-        const { args, cb } = normArgs(params, callback);
+        // Flexible: db.run(q, cb) OR db.run(q, [args], cb)
+        let args = [], cb = null;
+        if (typeof params === 'function') { cb = params; args = []; }
+        else if (Array.isArray(params)) { args = params; cb = callback || null; }
+        else { args = []; cb = callback || null; }
+
         client.execute({ sql: query, args: args })
-            .then(function (res) { if (cb) cb.call({ changes: res.rowsAffected }, null); })
-            .catch(function (err) { console.error('❌ DB run error:', err.message); if (cb) cb.call({ changes: 0 }, err); });
+            .then(function (res) { 
+                if (cb) cb.call({ changes: res.rowsAffected }, null); 
+            })
+            .catch(function (err) { 
+                console.error('❌ DB run error:', err.message); 
+                if (cb) cb.call({ changes: 0 }, err); 
+            });
     },
+
     all(query, params, callback) {
-        const { args, cb } = normArgs(params, callback);
+        // Flexible: db.all(q, cb) OR db.all(q, [args], cb)
+        let args = [], cb = null;
+        if (typeof params === 'function') { cb = params; args = []; }
+        else if (Array.isArray(params)) { args = params; cb = callback || null; }
+        else { args = []; cb = callback || null; }
+
         client.execute({ sql: query, args: args })
-            .then(function (res) { if (cb) cb(null, res.rows); })
-            .catch(function (err) { console.error('❌ DB all error:', err.message); if (cb) cb(err, []); });
+            .then(function (res) { 
+                if (cb) cb(null, res.rows); 
+            })
+            .catch(function (err) { 
+                console.error('❌ DB all error:', err.message); 
+                if (cb) cb(err, []); 
+            });
     },
+
     get(query, params, callback) {
-        const { args, cb } = normArgs(params, callback);
+        // Flexible: db.get(q, cb) OR db.get(q, [args], cb)
+        let args = [], cb = null;
+        if (typeof params === 'function') { cb = params; args = []; }
+        else if (Array.isArray(params)) { args = params; cb = callback || null; }
+        else { args = []; cb = callback || null; }
+
         client.execute({ sql: query, args: args })
-            .then(function (res) { if (cb) cb(null, res.rows[0]); })
-            .catch(function (err) { if (cb) cb(err, undefined); });
+            .then(function (res) { 
+                if (cb) cb(null, res.rows[0]); 
+            })
+            .catch(function (err) { 
+                if (cb) cb(err, undefined); 
+            });
     },
+
     exec(sql, callback) {
         client.executeMultiple(sql)
             .then(function () { if (callback) callback(null); })
             .catch(function (err) { if (callback) callback(err); });
     },
+
     close(cb) { if (cb) cb(null); }
 };
 
