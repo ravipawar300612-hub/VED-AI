@@ -5,48 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VED AI</title>
 <link rel="icon" type="image/png" href="logo.png">
-<link rel="stylesheet" href="css/voice-mode.css?v=2600">
+<link rel="stylesheet" href="css/voice-mode.css?v=2630">
 <style>
 :root{
-  --bg:#0b0d10; --surface:#15181d; --border:rgba(255,255,255,.08);
-  --text:#e8eaed; --muted:#8b95a3; --accent:#ee2b5b;
+  --bg:#0b0d10; --surface:rgba(21,24,29,.72); --border:rgba(255,255,255,.10);
+  --text:#eef1f5; --muted:#9aa4b2; --accent:#ee2b5b;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
 body{
-  background:var(--bg); color:var(--text);
+  background:
+    linear-gradient(rgba(8,10,14,.55), rgba(8,10,14,.72)),
+    url("bg.jpg") center/cover no-repeat fixed;
+  background-color:var(--bg);
+  color:var(--text);
   font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   display:flex; flex-direction:column; overflow:hidden;
 }
 
 /* HEADER */
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);background:rgba(11,13,16,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:28px;height:28px;border-radius:8px}
 .brand span{font-size:15px;font-weight:700;letter-spacing:.04em}
 .stamp{font-size:11px;color:var(--muted);letter-spacing:.06em}
 
 /* CHAT AREA */
-main{flex:1;overflow-y:auto;padding:24px 16px 12px;scroll-behavior:smooth}
+main{flex:1;overflow-y:auto;padding:24px 16px 12px;scroll-behavior:smooth;background:rgba(11,13,16,.30)}
 #chatMessages{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
 /* Welcome */
 .welcome{height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
 .welcome h1{font-size:26px;font-weight:600;letter-spacing:-.02em}
-.welcome p{font-size:14px;color:var(--muted)}
+.welcome p{font-size:14px;color:var(--muted);max-width:420px;line-height:1.6}
 
-/* MESSAGES (voiceMode.js bhi isi contract pe likhta hai) */
+/* MESSAGES */
 .user-message{
   align-self:flex-end; width:fit-content; max-width:80%;
-  background:#262c35; padding:10px 16px; border-radius:18px 18px 4px 18px;
+  background:rgba(38,44,53,.88); backdrop-filter:blur(6px);
+  padding:10px 16px; border-radius:18px 18px 4px 18px;
   font-size:15px; line-height:1.6; white-space:pre-wrap; word-wrap:break-word;
+  border:1px solid rgba(255,255,255,.06);
 }
 .bot-message{
   align-self:flex-start; width:100%; max-width:100%;
   font-size:15px; line-height:1.75; word-wrap:break-word;
 }
 .bot-message p{margin:4px 0}
-.bot-message pre{background:#0d1013;border:1px solid var(--border);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0;font-size:13px}
+.bot-message pre{background:rgba(13,16,19,.8);border:1px solid var(--border);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0;font-size:13px}
 .bot-message code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.9em}
 .bot-message pre code{background:none;padding:0}
 .bot-message ul,.bot-message ol{margin:6px 0 6px 20px}
@@ -65,20 +71,19 @@ main{flex:1;overflow-y:auto;padding:24px 16px 12px;scroll-behavior:smooth}
 @keyframes vd{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
 
 /* COMPOSER */
-footer{padding:12px 16px 16px;border-top:1px solid var(--border)}
+footer{padding:12px 16px 16px;border-top:1px solid var(--border);background:rgba(11,13,16,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .composer{
   max-width:740px;margin:0 auto;display:flex;align-items:center;gap:8px;
   background:var(--surface);border:1px solid var(--border);border-radius:999px;
-  padding:6px 6px 6px 10px;transition:border-color .2s;
+  padding:6px 6px 6px 10px;transition:border-color .2s;backdrop-filter:blur(8px);
 }
-.composer:focus-within{border-color:rgba(255,255,255,.22)}
+.composer:focus-within{border-color:rgba(255,255,255,.25)}
 #micBtn{
   width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;
   background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;
   transition:all .2s;
 }
 #micBtn:hover{background:rgba(255,255,255,.08);color:var(--text)}
-#micBtn.live{color:#4ade80;background:rgba(74,222,128,.12)}
 .composer input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;padding:10px 4px;font-family:inherit;min-width:0}
 .composer input::placeholder{color:var(--muted)}
 #sendBtn{
@@ -98,13 +103,16 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
 
 <header>
   <div class="brand"><img src="logo.png" alt="VED"><span>VED</span></div>
-  <span class="stamp">by Sayali P. Pawar</span>
+  <span class="stamp">by Sayali P. R. Pawar</span>
 </header>
 
-<div class="welcome" id="welcome">
-  <h1>How can I help you today?</h1>
-  <p>A focused AI for students and everyday use. Ask anything — or tap the mic to talk.</p>
-</div>
+<main id="main">
+  <div class="welcome" id="welcome">
+    <h1>How can I help you today?</h1>
+    <p>A focused AI for students and everyday use. Ask anything — or tap the mic to talk.</p>
+  </div>
+  <div id="chatMessages"></div>
+</main>
 
 <footer>
   <form class="composer" id="form">
@@ -114,10 +122,10 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
     <input id="userInput" placeholder="Ask VED anything…" autocomplete="off">
     <button id="sendBtn" type="submit" aria-label="Send">↑</button>
   </form>
-  <div class="hint">VED galti kar sakta hai. Zaroori jaankari verify karein.</div>
+  <div class="hint">VED can make mistakes. Verify important information.</div>
 </footer>
 
-<!-- ═══ VOICE OVERLAY (voiceMode.js ka contract) ═══ -->
+<!-- ═══ VOICE OVERLAY ═══ -->
 <div id="voiceOverlay" data-state="idle">
   <button id="voiceExitBtn" class="voice-exit-btn" type="button" aria-label="Exit">✕</button>
   <button id="voiceStudioBtn" class="voice-studio-btn" type="button">🎛️ Voice Studio</button>
@@ -131,20 +139,23 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
   <div id="voiceStatus" class="voice-status">Idle</div>
   <div id="voiceTranscript" class="voice-transcript"></div>
   <button id="voiceStopBtn" class="voice-stop-btn" type="button"><span class="stop-icon">⬛</span><span class="stop-label">Stop</span></button>
-  <div class="ved-stamp">VED · by Sayali P. Pawar</div>
+  <div class="ved-stamp">VED · by Sayali P. R. Pawar</div>
   <div class="voice-studio-drawer" id="voiceStudioDrawer">
     <div class="vs-header"><span>Choose VED's Voice</span><button class="vs-close" id="vsClose" type="button">✕</button></div>
     <div class="vs-grid" id="vsGrid"></div>
   </div>
 </div>
 
-<script src="js/speechEngine.js?v=2600"></script>
-<script src="js/voiceMode.js?v=2600"></script>
+<script src="js/speechEngine.js?v=2630"></script>
+<script src="js/voiceMode.js?v=2630"></script>
 <script>
 (function(){
   var main=document.getElementById('main'), box=document.getElementById('chatMessages'),
       welcome=document.getElementById('welcome'), form=document.getElementById('form'),
       input=document.getElementById('userInput'), mic=document.getElementById('micBtn'), busy=false;
+
+  // Safety: agar box nahi mila toh bana do
+  if(!box){ box=document.createElement('div'); box.id='chatMessages'; main.appendChild(box); }
 
   function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
   function scroll(){main.scrollTop=main.scrollHeight;}
@@ -195,7 +206,7 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
     var acc='', first=false;
     try{
       var res=await fetch('/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
-      if(!res.ok||!res.body) throw 0;
+      if(!res.ok||!res.body) throw new Error('bad response '+res.status);
       var reader=res.body.getReader(), dec=new TextDecoder(), buf='';
       while(true){
         var r=await reader.read(); if(r.done) break;
@@ -207,8 +218,11 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
           if(o.t){ if(!first){bot.textContent='';first=true;} acc+=o.t; bot.textContent=acc; scroll(); }
         }
       }
-   }catch(e){ if(!acc) acc='Something went wrong. Please check your connection and try again.'; }
-if(!first){ bot.textContent=''; acc=acc||'Something went wrong. Please try again.'; }
+    }catch(e){
+      console.error('Stream error:', e);
+      if(!acc) acc='Something went wrong. Please check your connection and try again.';
+    }
+    if(!first){ bot.textContent=''; acc=acc||'Something went wrong. Please try again.'; }
     bot.innerHTML=md(acc);
     addActs(bot, acc);
     scroll(); busy=false; input.focus();
@@ -220,7 +234,6 @@ if(!first){ bot.textContent=''; acc=acc||'Something went wrong. Please try again
     input.value=''; streamChat(t);
   });
 
-  // MIC = VOICE MODE
   mic.addEventListener('click',function(e){
     e.preventDefault();
     if(window.VoiceMode && VoiceMode.open) VoiceMode.open();
