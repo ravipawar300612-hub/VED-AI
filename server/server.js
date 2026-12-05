@@ -497,10 +497,10 @@ ${memoryBlock}`;
             usedSearch = genResult.usedSearch;
         } catch (fallbackErr) {
             const errMsg = String(fallbackErr.message || fallbackErr).toLowerCase();
-            if (errMsg.includes("quota") || errMsg.includes("429")) {
-                const friendlyMsg = "VED AI abhi thodi der ke liye vyast hai. Kripya 1-2 minute baad dobara prayas karein. 🙏";
-                logMessage(uid, chatId, "assistant", friendlyMsg);
-                return res.json({ reply: sanitizeOutput(friendlyMsg), quotaExhausted: true, chatId: chatId });
+            if (errMsg.includes("quota") || errMsg.includes("429") || errMsg.includes("limit") || errMsg.includes("exhausted")) {
+                const limitMsg = "YOUR DAILY LIMIT IS EXHAUSTED, PLEASE TRY AGAIN WHEN THE DAILY LIMIT IS AGAIN RESTORED... HAVE A GOOD DAY<3";
+                logMessage(uid, chatId, "assistant", limitMsg);
+                return res.status(429).json({ reply: limitMsg, quotaExhausted: true, chatId: chatId });
             }
             throw fallbackErr;
         }
@@ -713,10 +713,10 @@ app.post("/chat/stream", async (req, res) => {
 
         const lang = detectStreamLang(message);
         const langLine = lang === "hindi"
-            ? "\nSTRICT LANGUAGE RULE: Reply ONLY in simple Hindi. Devanagari input = Devanagari reply, Hinglish input = Hinglish reply. NEVER English."
+            ? "\nSTRICT LANGUAGE RULE: The user wrote in Hindi. Reply ONLY in Hindi. Devanagari input = Devanagari reply, Hinglish input = Hinglish reply. NEVER reply in English."
             : lang === "marathi"
-            ? "\nSTRICT LANGUAGE RULE: Reply ONLY in simple Marathi (Devanagari). NEVER English or Hindi."
-            : "\nLANGUAGE RULE: Reply in simple English.";
+            ? "\nSTRICT LANGUAGE RULE: The user wrote in Marathi. Reply ONLY in Marathi (Devanagari). NEVER reply in English or Hindi."
+            : "\nSTRICT LANGUAGE RULE: The user wrote in English. Reply ONLY in clear, professional English. NEVER switch to Hindi or Marathi unless the user does. Default language is always English.";
 
         const systemPrompt = `
 You are VED AI, a warm, professional AI assistant created by Sayali P. R. Pawar.
@@ -779,7 +779,10 @@ ${memoryBlock}`;
             }
         }
 
-        if (!fullText) fullText = "Maaf kijiye, abhi jawab nahi de paya. Dobara prayas karein. 🙏";
+        if (!fullText) {
+            fullText = "YOUR DAILY LIMIT IS EXHAUSTED, PLEASE TRY AGAIN WHEN THE DAILY LIMIT IS AGAIN RESTORED... HAVE A GOOD DAY<3";
+            send({ error: "quota", limit: true });
+        }
 
         let sources = [];
         if (groundingMeta && groundingMeta.groundingChunks) {
@@ -793,12 +796,21 @@ ${memoryBlock}`;
         pushHistory(uid, "model", fullText);
 
         res.end();
-    } catch (error) {
+       } catch (error) {
         console.error("❌ Stream Error:", error);
-        try { res.write("data: " + JSON.stringify({ done: true, error: true }) + "\n\n"); } catch (e) {}
+        const msg = String(error.message || "").toLowerCase();
+        const isQuota = msg.includes("quota") || msg.includes("429") || msg.includes("limit") || msg.includes("exhausted");
+        const txt = isQuota
+            ? "YOUR DAILY LIMIT IS EXHAUSTED, PLEASE TRY AGAIN WHEN THE DAILY LIMIT IS AGAIN RESTORED... HAVE A GOOD DAY<3"
+            : "Something went wrong. Please try again in a moment.";
+        try {
+            if (!started) res.write("data: " + JSON.stringify({ t: txt }) + "\n\n");
+            res.write("data: " + JSON.stringify({ done: true, error: true, quota: isQuota }) + "\n\n");
+        } catch (e) {}
         res.end();
     }
-});
+    }
+);
 
 // ===============================
 // 📚 LIBRARY 2.0 ROUTES (PRIVACY-SAFE)

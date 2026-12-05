@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VED AI</title>
 <link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="css/voice-mode.css?v=2600">
 <style>
 :root{
   --bg:#0b0d10; --surface:#15181d; --border:rgba(255,255,255,.08);
@@ -19,10 +20,7 @@ body{
 }
 
 /* HEADER */
-header{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:12px 20px; border-bottom:1px solid var(--border);
-}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:28px;height:28px;border-radius:8px}
 .brand span{font-size:15px;font-weight:700;letter-spacing:.04em}
@@ -30,77 +28,70 @@ header{
 
 /* CHAT AREA */
 main{flex:1;overflow-y:auto;padding:24px 16px 12px;scroll-behavior:smooth}
-.wrap{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+#chatMessages{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
-/* Welcome state */
-.welcome{
-  height:100%; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:10px; text-align:center;
-}
+/* Welcome */
+.welcome{height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
 .welcome h1{font-size:26px;font-weight:600;letter-spacing:-.02em}
 .welcome p{font-size:14px;color:var(--muted)}
 
-/* Messages */
-.msg{display:flex;gap:12px;line-height:1.65;font-size:15px}
-.msg .ava{
-  width:30px;height:30px;border-radius:50%;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:700;
+/* MESSAGES (voiceMode.js bhi isi contract pe likhta hai) */
+.user-message{
+  align-self:flex-end; width:fit-content; max-width:80%;
+  background:#262c35; padding:10px 16px; border-radius:18px 18px 4px 18px;
+  font-size:15px; line-height:1.6; white-space:pre-wrap; word-wrap:break-word;
 }
-.msg.user .ava{background:#262c35;color:var(--text)}
-.msg.bot .ava{background:linear-gradient(135deg,var(--accent),#ff6b6b);color:#fff}
-.msg .body{flex:1;min-width:0;padding-top:4px;word-wrap:break-word}
-.msg .body p{margin:4px 0}
-.msg .body pre{
-  background:#0d1013;border:1px solid var(--border);border-radius:10px;
-  padding:10px 12px;overflow-x:auto;margin:8px 0;font-size:13px;
+.bot-message{
+  align-self:flex-start; width:100%; max-width:100%;
+  font-size:15px; line-height:1.75; word-wrap:break-word;
 }
-.msg .body code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.9em}
-.msg .body pre code{background:none;padding:0}
-.msg .body ul,.msg .body ol{margin:6px 0 6px 20px}
-.msg .body h1,.msg .body h2,.msg .body h3{margin:10px 0 4px}
-.msg .body a{color:#8ab4ff}
+.bot-message p{margin:4px 0}
+.bot-message pre{background:#0d1013;border:1px solid var(--border);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0;font-size:13px}
+.bot-message code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.9em}
+.bot-message pre code{background:none;padding:0}
+.bot-message ul,.bot-message ol{margin:6px 0 6px 20px}
+.bot-message h1,.bot-message h2,.bot-message h3{margin:10px 0 4px}
+.bot-message a{color:#8ab4ff}
 
-/* Actions */
-.acts{display:flex;gap:8px;margin-top:8px;opacity:0;transition:opacity .2s}
-.msg:hover .acts{opacity:1}
-.act{
-  background:transparent;border:1px solid var(--border);color:var(--muted);
-  font-size:11px;padding:4px 10px;border-radius:999px;cursor:pointer;
-}
-.act:hover{color:var(--text);border-color:rgba(255,255,255,.25)}
-
-/* Thinking dots */
-.dots{display:inline-flex;gap:5px;padding:6px 0}
-.dots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:d 1.2s infinite}
-.dots span:nth-child(2){animation-delay:.15s}
-.dots span:nth-child(3){animation-delay:.3s}
-@keyframes d{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+/* Actions + dots */
+.ved-msg-actions{display:flex;gap:8px;margin-top:8px;opacity:0;transition:opacity .2s}
+.bot-message:hover .ved-msg-actions{opacity:1}
+.ved-act{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
+.ved-act:hover{color:var(--text);border-color:rgba(255,255,255,.25)}
+.ved-dots{display:inline-flex;gap:5px;padding:6px 0}
+.ved-dots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:vd 1.2s infinite}
+.ved-dots span:nth-child(2){animation-delay:.15s}
+.ved-dots span:nth-child(3){animation-delay:.3s}
+@keyframes vd{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
 
 /* COMPOSER */
 footer{padding:12px 16px 16px;border-top:1px solid var(--border)}
 .composer{
   max-width:740px;margin:0 auto;display:flex;align-items:center;gap:8px;
   background:var(--surface);border:1px solid var(--border);border-radius:999px;
-  padding:6px 6px 6px 18px;transition:border-color .2s;
+  padding:6px 6px 6px 10px;transition:border-color .2s;
 }
 .composer:focus-within{border-color:rgba(255,255,255,.22)}
-.composer input{
-  flex:1;background:none;border:none;outline:none;color:var(--text);
-  font-size:15px;padding:10px 0;font-family:inherit;
+#micBtn{
+  width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;
+  background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
 }
+#micBtn:hover{background:rgba(255,255,255,.08);color:var(--text)}
+#micBtn.live{color:#4ade80;background:rgba(74,222,128,.12)}
+.composer input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;padding:10px 4px;font-family:inherit;min-width:0}
 .composer input::placeholder{color:var(--muted)}
-.composer button{
-  width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;
+#sendBtn{
+  width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;
   background:var(--accent);color:#fff;font-size:17px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  transition:filter .15s;
+  display:flex;align-items:center;justify-content:center;transition:filter .15s;
 }
-.composer button:hover{filter:brightness(1.12)}
+#sendBtn:hover{filter:brightness(1.12)}
 .hint{max-width:740px;margin:8px auto 0;text-align:center;font-size:11px;color:var(--muted)}
 
 main::-webkit-scrollbar{width:8px}
 main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+@media(max-width:600px){.user-message{max-width:88%}}
 </style>
 </head>
 <body>
@@ -110,30 +101,54 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
   <span class="stamp">by Sayali P. Pawar</span>
 </header>
 
-<main id="main">
-  <div class="welcome" id="welcome">
-    <h1>Namaste, main VED hoon.</h1>
-    <p>Pucho kuch bhi — main turant jawab dunga.</p>
-  </div>
-  <div class="wrap" id="wrap" style="display:none"></div>
-</main>
+<div class="welcome" id="welcome">
+  <h1>How can I help you today?</h1>
+  <p>A focused AI for students and everyday use. Ask anything — or tap the mic to talk.</p>
+</div>
 
 <footer>
   <form class="composer" id="form">
-    <input id="input" placeholder="Ask VED anything…" autocomplete="off">
-    <button type="submit" aria-label="Send">↑</button>
+    <button id="micBtn" type="button" aria-label="Voice mode">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+    </button>
+    <input id="userInput" placeholder="Ask VED anything…" autocomplete="off">
+    <button id="sendBtn" type="submit" aria-label="Send">↑</button>
   </form>
   <div class="hint">VED galti kar sakta hai. Zaroori jaankari verify karein.</div>
 </footer>
 
+<!-- ═══ VOICE OVERLAY (voiceMode.js ka contract) ═══ -->
+<div id="voiceOverlay" data-state="idle">
+  <button id="voiceExitBtn" class="voice-exit-btn" type="button" aria-label="Exit">✕</button>
+  <button id="voiceStudioBtn" class="voice-studio-btn" type="button">🎛️ Voice Studio</button>
+  <div class="voice-brand"><img src="logo.png" alt="VED"><div class="voice-name">VED</div></div>
+  <div class="orb-wrap">
+    <div class="orb-ring"></div><div class="orb-ring"></div><div class="orb-ring"></div>
+    <div class="orb-core"></div>
+    <div class="orb-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div id="voiceWaveform" class="voice-waveform"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div id="voiceStatus" class="voice-status">Idle</div>
+  <div id="voiceTranscript" class="voice-transcript"></div>
+  <button id="voiceStopBtn" class="voice-stop-btn" type="button"><span class="stop-icon">⬛</span><span class="stop-label">Stop</span></button>
+  <div class="ved-stamp">VED · by Sayali P. Pawar</div>
+  <div class="voice-studio-drawer" id="voiceStudioDrawer">
+    <div class="vs-header"><span>Choose VED's Voice</span><button class="vs-close" id="vsClose" type="button">✕</button></div>
+    <div class="vs-grid" id="vsGrid"></div>
+  </div>
+</div>
+
+<script src="js/speechEngine.js?v=2600"></script>
+<script src="js/voiceMode.js?v=2600"></script>
 <script>
 (function(){
-  var main=document.getElementById('main'), wrap=document.getElementById('wrap'),
+  var main=document.getElementById('main'), box=document.getElementById('chatMessages'),
       welcome=document.getElementById('welcome'), form=document.getElementById('form'),
-      input=document.getElementById('input'), busy=false;
+      input=document.getElementById('userInput'), mic=document.getElementById('micBtn'), busy=false;
 
   function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
   function scroll(){main.scrollTop=main.scrollHeight;}
+  function hideWelcome(){ if(welcome) welcome.style.display='none'; }
 
   function md(src){
     var blocks=[];
@@ -154,31 +169,29 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
     return s;
   }
 
-  function addMsg(role){
-    welcome.style.display='none'; wrap.style.display='flex';
-    var m=document.createElement('div'); m.className='msg '+role;
-    m.innerHTML='<div class="ava">'+(role==='user'?'Tu':'V')+'</div><div class="body"></div>';
-    wrap.appendChild(m); scroll();
-    return m.querySelector('.body');
+  function addMsg(cls){
+    hideWelcome();
+    var d=document.createElement('div'); d.className=cls;
+    box.appendChild(d); scroll(); return d;
   }
 
-  function addActs(body, raw){
-    var bar=document.createElement('div'); bar.className='acts';
-    bar.innerHTML='<button class="act" type="button">Copy</button>';
-    bar.querySelector('.act').onclick=function(){
+  function addActs(bot, raw){
+    var bar=document.createElement('div'); bar.className='ved-msg-actions';
+    bar.innerHTML='<button class="ved-act" type="button">Copy</button>';
+    bar.querySelector('.ved-act').onclick=function(){
       navigator.clipboard.writeText(raw).then(function(){
-        bar.querySelector('.act').textContent='Copied ✓';
-        setTimeout(function(){bar.querySelector('.act').textContent='Copy';},1500);
+        bar.querySelector('.ved-act').textContent='Copied ✓';
+        setTimeout(function(){bar.querySelector('.ved-act').textContent='Copy';},1500);
       });
     };
-    body.appendChild(bar);
+    bot.appendChild(bar);
   }
 
-  async function send(text){
+  async function streamChat(text){
     if(busy||!text) return; busy=true;
-    addMsg('user').textContent=text;
-    var body=addMsg('bot');
-    body.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+    addMsg('user-message').textContent=text;
+    var bot=addMsg('bot-message');
+    bot.innerHTML='<span class="ved-dots"><span></span><span></span><span></span></span>';
     var acc='', first=false;
     try{
       var res=await fetch('/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
@@ -191,20 +204,26 @@ main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px
         for(var i=0;i<lines.length;i++){
           var line=lines[i]; if(line.indexOf('data:')!==0) continue;
           var o; try{o=JSON.parse(line.slice(5));}catch(e){continue;}
-          if(o.t){ if(!first){body.textContent='';first=true;} acc+=o.t; body.textContent=acc; scroll(); }
+          if(o.t){ if(!first){bot.textContent='';first=true;} acc+=o.t; bot.textContent=acc; scroll(); }
         }
       }
-    }catch(e){ if(!acc) acc='Internet mein dikkat hai. Dobara try karein. 🙏'; }
-    if(!first){ body.textContent=''; acc=acc||'Kuch gadbad ho gayi. Dobara try karein. 🙏'; }
-    body.innerHTML=md(acc);
-    addActs(body, acc);
+   }catch(e){ if(!acc) acc='Something went wrong. Please check your connection and try again.'; }
+if(!first){ bot.textContent=''; acc=acc||'Something went wrong. Please try again.'; }
+    bot.innerHTML=md(acc);
+    addActs(bot, acc);
     scroll(); busy=false; input.focus();
   }
 
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var t=input.value.trim(); if(!t) return;
-    input.value=''; send(t);
+    input.value=''; streamChat(t);
+  });
+
+  // MIC = VOICE MODE
+  mic.addEventListener('click',function(e){
+    e.preventDefault();
+    if(window.VoiceMode && VoiceMode.open) VoiceMode.open();
   });
 })();
 </script>
