@@ -1,5 +1,5 @@
 // ==========================================
-// VED AI SERVER v10.1 (PRIVACY-FIRST + LIBRARY 2.0 + JWT FIX)
+// VED AI SERVER v10.2 (STREAM TIMEOUT FIX + PROFESSIONAL)
 // Founder : Sayali P. R. Pawar
 // ==========================================
 
@@ -41,7 +41,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "10mb" });
 const cookieParser = require("cookie-parser");
 app.use(cookieParser());
 
@@ -198,10 +198,8 @@ async function generateWithFallback(contents, useSearch = false) {
 
 // ===============================
 // 🔐 USER IDENTITY (PRIVACY CORE - JWT DECODING FIXED)
-// Priority: JWT token > guest cookie
 // ===============================
 function getUserId(req, res) {
-    // STEP 1: Try JWT from ved_token cookie
     try {
         const token = req.cookies && req.cookies.ved_token;
         if (token) {
@@ -212,25 +210,22 @@ function getUserId(req, res) {
         }
     } catch (e) {
         console.warn("⚠️ JWT decode fail:", e.message);
-        // Token invalid/expired → clear it
         try { res.clearCookie('ved_token'); } catch (err) {}
     }
 
-    // STEP 2: Fallback to guest cookie
     const header = String(req.headers.cookie || '');
     const m = header.match(/(?:^|;\s*)ved_guest=([a-f0-9]{8,32})/);
     if (m) return 'g_' + m[1];
 
-    // STEP 3: No cookie → new guest ID
     const id = crypto.randomBytes(8).toString('hex');
     try {
         res.setHeader('Set-Cookie', 'ved_guest=' + id + '; Path=/; Max-Age=31536000; SameSite=Lax');
-    } catch (e) { /* ignore */ }
+    } catch (e) {}
     return 'g_' + id;
 }
 
 // ===============================
-// 🧠 PER-USER MEMORY (PRIVACY: no cross-user context)
+// 🧠 PER-USER MEMORY
 // ===============================
 const historyByUser = new Map();
 
@@ -256,7 +251,7 @@ function ensureHistory(uid) {
 }
 
 // ===============================
-// DATABASE INIT + MIGRATION (PRIVACY UPGRADE)
+// DATABASE INIT + MIGRATION
 // ===============================
 const initDatabase = () => {
     try {
@@ -264,7 +259,6 @@ const initDatabase = () => {
         db.run(`CREATE TABLE IF NOT EXISTS memories (id INTEGER PRIMARY KEY AUTOINCREMENT, fact TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
         db.run(`CREATE TABLE IF NOT EXISTS blacklist (id INTEGER PRIMARY KEY AUTOINCREMENT, pattern TEXT NOT NULL, note TEXT, added_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
 
-        // NEW: conversations table (Library 2.0 backbone)
         db.run(`CREATE TABLE IF NOT EXISTS conversations (
             id TEXT PRIMARY KEY,
             user_id TEXT NOT NULL,
@@ -278,7 +272,6 @@ const initDatabase = () => {
         db.run(`CREATE INDEX IF NOT EXISTS idx_conv_user ON conversations(user_id)`);
         db.run(`CREATE INDEX IF NOT EXISTS idx_chats_conv ON chats(chat_id)`);
 
-        // MIGRATION: purani tables mein privacy columns add karo
         db.all("PRAGMA table_info(chats)", [], (err, cols) => {
             const names = (cols || []).map(c => c.name);
             if (!names.includes('user_id')) db.run("ALTER TABLE chats ADD COLUMN user_id TEXT");
@@ -361,7 +354,7 @@ function extractPatterns(text) {
     const patterns = new Set();
     const phones = text.match(/\+?\d[\d\s\-]{8,}\d/g) || [];
     phones.forEach(p => patterns.add(p.replace(/[\s\-]/g, "")));
-    const urls = text.match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9\-]+\.[a-z]{2,}(?:\.[a-z]{2,})?)/gi) || [];
+    const urls = text.match(/\(?:https?:\/\/)?(?:www\.)?([a-z0-9\-]+\.[a-z]{2,}(?:\.[a-z]{2,})?)/gi) || [];
     urls.forEach(u => patterns.add(String(u).replace(/^(https?:\/\/)?(www\.)?/i, "").toLowerCase()));
     return [...patterns].filter(p => p && p.length >= 5);
 }
@@ -375,7 +368,6 @@ app.get("/health", (req, res) => {
     res.json({ status: "ok", timestamp: new Date().toISOString(), port: process.env.PORT || 3000, ai_ready: !!ai });
 });
 
-// HISTORY (PRIVACY: sirf apni chats)
 app.get("/history", (req, res) => {
     const uid = getUserId(req, res);
     db.all("SELECT role, message, timestamp, chat_id FROM chats WHERE user_id = ? ORDER BY id ASC", [uid], (err, rows) => {
@@ -427,10 +419,10 @@ app.post("/chat", async (req, res) => {
         const effectiveLang = (lang && lang !== "english") ? lang : detectMsgLang(message);
 
         const langLine = effectiveLang === "hindi"
-            ? "\nSTRICT LANGUAGE RULE: Reply ONLY in simple Hindi. If user wrote Hindi in Devanagari, reply in Devanagari. If user wrote Hinglish (Roman letters), reply in Hinglish. NEVER reply in English."
+            ? "\nSTRICT LANGUAGE RULE: The user wrote in Hindi. Reply ONLY in Hindi. Devanagari input = Devanagari reply, Hinglish input = Hinglish reply. NEVER reply in English."
             : effectiveLang === "marathi"
-            ? "\nSTRICT LANGUAGE RULE: Reply ONLY in simple Marathi (Devanagari script). NEVER reply in English or Hindi."
-            : "\nLANGUAGE RULE: Reply in simple English.";
+            ? "\nSTRICT LANGUAGE RULE: The user wrote in Marathi. Reply ONLY in Marathi (Devanagari). NEVER reply in English or Hindi."
+            : "\nSTRICT LANGUAGE RULE: The user wrote in English. Reply ONLY in clear, professional English. NEVER switch to Hindi or Marathi unless the user does. Default language is always English.";
 
         const toneLine = tone === "bodyguard" ? "\nTONE: Serious protective bodyguard mode."
             : tone === "ustaad" ? "\nTONE: Respectful teacher mode."
@@ -527,7 +519,7 @@ ${memoryBlock}`;
 
     } catch (error) {
         console.error("❌ Server Error:", error);
-        res.status(500).json({ reply: "Kuch gadbad ho gayi. Kripya dobara prayas karein. 🙏" });
+        res.status(500).json({ reply: "Something went wrong. Please try again." });
     }
 });
 
@@ -558,7 +550,7 @@ app.post("/vision", async (req, res) => {
         res.json({ reply: sanitizeOutput(reply), chatId: chatId });
     } catch (error) {
         console.error("❌ Vision Error:", error);
-        res.status(500).json({ reply: "Photo dekhne mein dikkat aayi. 🙏" });
+        res.status(500).json({ reply: "Something went wrong while analyzing the photo." });
     }
 });
 
@@ -590,7 +582,7 @@ app.post("/document", async (req, res) => {
         res.json({ reply: sanitizeOutput(reply), chatId: chatId });
     } catch (error) {
         console.error("❌ Document Error:", error);
-        res.status(500).json({ reply: "Document padhne mein dikkat aayi. 🙏" });
+        res.status(500).json({ reply: "Something went wrong while reading the document." });
     }
 });
 
@@ -661,7 +653,7 @@ Message: "${suspiciousMessage}"`;
         }
         res.json({ radar: radar, reply: reply });
     } catch (error) {
-        res.status(500).json({ reply: "Check karne mein dikkat aayi." });
+        res.status(500).json({ reply: "Something went wrong while checking." });
     }
 });
 
@@ -672,7 +664,7 @@ let cropModule = null;
 try { cropModule = require("./crop"); } catch (e) {}
 
 // ===============================
-// 🌊 STREAMING CHAT ROUTE (PRIVACY + LIBRARY LINKED)
+// 🌊 STREAMING CHAT ROUTE (WITH TIMEOUT + FALLBACK)
 // ===============================
 function detectStreamLang(t) {
     if (/[\u0900-\u097F]/.test(t)) {
@@ -736,14 +728,25 @@ ${memoryBlock}`;
         let fullText = "";
         let groundingMeta = null;
         let started = false;
+        let streamSuccess = false;
 
+        // Try streaming with timeout
         for (const model of MODEL_CHAIN) {
             try {
-                const stream = await ai.models.generateContentStream({
+                console.log("🌊 Trying stream:", model);
+                const streamPromise = ai.models.generateContentStream({
                     model: model,
                     contents: contents,
                     config: { tools: [{ googleSearch: {} }] }
                 });
+                
+                // 15 second timeout
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('STREAM_TIMEOUT')), 15000)
+                );
+                
+                const stream = await Promise.race([streamPromise, timeoutPromise]);
+                
                 for await (const chunk of stream) {
                     const piece = chunk.text || "";
                     if (piece) {
@@ -754,28 +757,38 @@ ${memoryBlock}`;
                     const gm = chunk.candidates && chunk.candidates[0] && chunk.candidates[0].groundingMetadata;
                     if (gm) groundingMeta = gm;
                 }
+                streamSuccess = true;
+                console.log("✅ Stream success:", model);
                 break;
             } catch (err) {
-                console.warn("⚠️ Stream model failed:", model, "-", err.message);
+                console.warn("⚠️ Stream failed:", model, "-", err.message);
                 if (started) throw err;
+                if (err.message === 'STREAM_TIMEOUT') {
+                    console.warn("⏱️ Stream timeout, falling back to non-stream");
+                    break;
+                }
                 continue;
             }
         }
 
-        if (!fullText) {
+        // Fallback to non-stream if stream failed
+        if (!streamSuccess && !fullText) {
             try {
-                console.log("🆘 Stream empty — non-stream fallback...");
+                console.log("🔄 Falling back to non-stream...");
                 const gen = await generateWithFallback(contents, true);
-                fullText = (gen.result.candidates[0].content.parts[0].text) || "";
+                fullText = gen.result.candidates[0].content.parts[0].text || "";
                 if (gen.result.candidates[0].groundingMetadata) groundingMeta = gen.result.candidates[0].groundingMetadata;
+                
+                // Send in chunks to simulate streaming
                 var pos = 0;
                 while (pos < fullText.length) {
                     send({ t: fullText.slice(pos, pos + 24) });
                     pos += 24;
-                    await new Promise(r => setTimeout(r, 35));
+                    await new Promise(r => setTimeout(r, 30));
                 }
+                console.log("✅ Non-stream fallback success");
             } catch (e) {
-                console.warn("⚠️ Non-stream fallback bhi failed:", e.message);
+                console.error("❌ Non-stream fallback also failed:", e.message);
             }
         }
 
@@ -796,7 +809,7 @@ ${memoryBlock}`;
         pushHistory(uid, "model", fullText);
 
         res.end();
-       } catch (error) {
+    } catch (error) {
         console.error("❌ Stream Error:", error);
         const msg = String(error.message || "").toLowerCase();
         const isQuota = msg.includes("quota") || msg.includes("429") || msg.includes("limit") || msg.includes("exhausted");
@@ -809,11 +822,10 @@ ${memoryBlock}`;
         } catch (e) {}
         res.end();
     }
-    }
-);
+});
 
 // ===============================
-// 📚 LIBRARY 2.0 ROUTES (PRIVACY-SAFE)
+// 📚 LIBRARY 2.0 ROUTES
 // ===============================
 app.get("/api/library", (req, res) => {
     const uid = getUserId(req, res);
@@ -883,7 +895,7 @@ app.post("/api/library/delete", (req, res) => {
 });
 
 // ===============================
-// 🛡️ PRIVACY ROUTES (USER TRUST)
+// 🛡️ PRIVACY ROUTES
 // ===============================
 app.get("/api/privacy/export", (req, res) => {
     const uid = getUserId(req, res);
@@ -922,12 +934,12 @@ app.get("/api/privacy/status", (req, res) => {
         dataLocation: "server-encrypted-db",
         controls: ["export", "delete-all", "rename", "pin", "save"],
         aiTraining: "opt-in-only",
-        message: "Aapka data sirf aapka hai. Export ya delete kabhi bhi."
+        message: "Your data belongs only to you. Export or delete anytime."
     });
 });
 
 // ===============================
-// ROUTE MOUNTS (TTS + MISSIONS + IMAGE)
+// ROUTE MOUNTS
 // ===============================
 setupAuth(app);
 app.use('/api/missions', require('./routes/missions')());
