@@ -41,7 +41,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.json({ limit: "10mb" });
+app.use(express.json({ limit: "10mb" }));
 const cookieParser = require("cookie-parser");
 app.use(cookieParser());
 
