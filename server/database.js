@@ -15,7 +15,6 @@ const client = createClient({ url: url, authToken: authToken });
 
 const db = {
     run(query, params, callback) {
-        // Flexible: db.run(q, cb) OR db.run(q, [args], cb)
         let args = [], cb = null;
         if (typeof params === 'function') { cb = params; args = []; }
         else if (Array.isArray(params)) { args = params; cb = callback || null; }
@@ -32,7 +31,6 @@ const db = {
     },
 
     all(query, params, callback) {
-        // Flexible: db.all(q, cb) OR db.all(q, [args], cb)
         let args = [], cb = null;
         if (typeof params === 'function') { cb = params; args = []; }
         else if (Array.isArray(params)) { args = params; cb = callback || null; }
@@ -49,7 +47,6 @@ const db = {
     },
 
     get(query, params, callback) {
-        // Flexible: db.get(q, cb) OR db.get(q, [args], cb)
         let args = [], cb = null;
         if (typeof params === 'function') { cb = params; args = []; }
         else if (Array.isArray(params)) { args = params; cb = callback || null; }
