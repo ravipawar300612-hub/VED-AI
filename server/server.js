@@ -354,7 +354,7 @@ function extractPatterns(text) {
     const patterns = new Set();
     const phones = text.match(/\+?\d[\d\s\-]{8,}\d/g) || [];
     phones.forEach(p => patterns.add(p.replace(/[\s\-]/g, "")));
-    const urls = text.match(/\(?:https?:\/\/)?(?:www\.)?([a-z0-9\-]+\.[a-z]{2,}(?:\.[a-z]{2,})?)/gi) || [];
+    const urls = text.match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9\-]+\.[a-z]{2,}(?:\.[a-z]{2,})?)/gi) || [];
     urls.forEach(u => patterns.add(String(u).replace(/^(https?:\/\/)?(www\.)?/i, "").toLowerCase()));
     return [...patterns].filter(p => p && p.length >= 5);
 }
